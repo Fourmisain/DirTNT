@@ -8,8 +8,8 @@ loom {
 
 	runs {
 		client {
-			vmArgs "-Dmixin.debug.export=true"
-			programArgs "--username", "Test"
+			jvmArguments = ["-Dmixin.debug.export=true"]
+			programArguments = ["--username", "Player"]
 		}
 	}
 }
