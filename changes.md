@@ -1,3 +1,7 @@
+## 1.9.0
+
+- port to 26.3
+
 ## 1.8.1
 
 - allow placing and priming Dirt TNT inside Sulfur Cubes!
