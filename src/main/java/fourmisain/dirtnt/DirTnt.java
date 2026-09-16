@@ -173,29 +173,26 @@ public class DirTnt implements ModInitializer {
 			  "type": "minecraft:block",
 			  "pools": [
 			    {
-			      "conditions": [
-			        {
-			          "condition": "minecraft:survives_explosion"
-			        }
-			      ],
+			      "condition": {
+			        "type": "minecraft:survives_explosion"
+			      },
 			      "entries": [
 			        {
 			          "type": "minecraft:item",
-			          "conditions": [
-			            {
-			              "block": "%s",
-			              "condition": "minecraft:block_state_property",
-			              "properties": {
-			                "unstable": "false"
-			              }
+			          "condition": {
+			            "type": "minecraft:match_block",
+			            "blocks": "%s",
+			            "state": {
+			              "unstable": "false"
 			            }
-			          ],
+			          },
 			          "name": "%s"
 			        }
 			      ],
 			      "rolls": 1
 			    }
-			  ]
+			  ],
+			  "random_sequence": "minecraft:blocks/tnt"
 			}
 			""".formatted(blockId, blockId);
 	}

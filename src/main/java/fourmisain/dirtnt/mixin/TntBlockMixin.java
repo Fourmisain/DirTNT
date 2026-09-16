@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.TntBlock;
@@ -55,8 +56,8 @@ public abstract class TntBlockMixin implements Dirtable {
 		DirTnt.dirtyOverride = null;
 	}
 
-	@Inject(method = "prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
-	private static void primeDirtTnt(Level level, BlockPos pos, LivingEntity igniter, CallbackInfoReturnable<Boolean> cir) {
+	@Inject(method = "prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
+	private static void primeDirtTnt(Level level, BlockPos pos, LivingEntity source, ItemStack itemStack, CallbackInfoReturnable<Boolean> cir) {
 		if (DirTnt.dirtyOverride != null && !level.isClientSide()) {
 			PrimedDirtTnt tnt = new PrimedDirtTnt(DirTnt.dirtyOverride, level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 			level.addFreshEntity(tnt);

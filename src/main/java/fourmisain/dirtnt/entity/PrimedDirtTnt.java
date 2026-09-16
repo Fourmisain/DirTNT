@@ -117,7 +117,7 @@ public class PrimedDirtTnt extends PrimedTnt {
 		for (var player : ((ServerLevel) level).players()) {
 			if (player.distanceToSqr(centerVec) < 64 * 64) {
 				player.connection.send(new ClientboundExplodePacket(centerVec, RADIUS + 1, blockCount[0], Optional.empty(),
-					ParticleTypes.EXPLOSION, SoundEvents.GENERIC_EXPLODE, LevelAccessor.getDEFAULT_EXPLOSION_BLOCK_PARTICLES()));
+					ParticleTypes.EXPLOSION, SoundEvents.GENERIC_EXPLODE, LevelAccessor.getDEFAULT_EXPLOSION_BLOCK_PARTICLES(), true));
 			}
 		}
 	}

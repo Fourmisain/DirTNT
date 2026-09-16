@@ -25,7 +25,7 @@ public abstract class FlintAndSteelDispenseItemBehaviorMixin {
 		method = "execute",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/world/level/block/TntBlock;prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
+			target = "Lnet/minecraft/world/level/block/TntBlock;prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z"
 		)
 	)
 	protected void enableDispensedTntDirtOverride(BlockSource blockSource, ItemStack stack, CallbackInfoReturnable<ItemStack> ci,
@@ -37,7 +37,7 @@ public abstract class FlintAndSteelDispenseItemBehaviorMixin {
 		method = "execute",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/world/level/block/TntBlock;prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z",
+			target = "Lnet/minecraft/world/level/block/TntBlock;prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z",
 			shift = At.Shift.AFTER
 		)
 	)

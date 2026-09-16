@@ -11,8 +11,7 @@
 		"ItemsAccessor",
 		"LevelAccessor",
 		"PrimedTntMixin",
-		"RecipeManagerMixin",
-		"ReloadableServerRegistriesMixin",
+		"ResourceManagerRegistryLoadTaskMixin",
 		"SulfurCubeMixin",
 		"TagLoaderMixin",
 		"TntBlockMixin"
