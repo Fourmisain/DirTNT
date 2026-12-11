@@ -1,5 +1,6 @@
 package fourmisain.dirtnt;
 
+import com.mojang.serialization.MapCodec;
 import fourmisain.dirtnt.block.DirtTntBlock;
 import fourmisain.dirtnt.config.DirTntConfig;
 import fourmisain.dirtnt.config.GsonConfigHelper;
@@ -12,19 +13,21 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.references.BlockItemId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -49,6 +52,8 @@ public class DirTnt implements ModInitializer {
 	public static final Map<Identifier, DirtTntBlock> BLOCK_MAP = new HashMap<>();
 	public static final Map<Identifier, Item> ITEM_MAP = new HashMap<>();
 	public static final Map<Identifier, EntityType<PrimedDirtTnt>> ENTITY_TYPE_MAP = new HashMap<>();
+
+	public static final Identifier DIRT_TNT_DISPENSE_BEHAVIOR_TYPE_ID = DirTnt.id("spawn_dirt_tnt");
 
 	public static Identifier id(String id) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, id);
@@ -105,13 +110,11 @@ public class DirTnt implements ModInitializer {
 			var blockItemId = BlockItemId.create(id, id);
 
 			var block = (DirtTntBlock) BlocksAccessor.invokeRegister(blockItemId.block(), p -> new DirtTntBlock(p, dirtType), DirtTntBlock.getDefaultProperties());
-			var item = ItemsAccessor.invokeRegisterBlock(blockItemId, block);
+			var item = ItemsAccessor.invokeRegisterBlock(blockItemId, block, new Item.Properties().dispensed(ResourceKey.create(Registries.DISPENSE_BEHAVIOR, id)));
 			var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, id, createDirtTntEntityType(dirtType, id));
 			BLOCK_MAP.put(dirtType, block);
 			ITEM_MAP.put(dirtType, item);
 			ENTITY_TYPE_MAP.put(dirtType, entityType);
-
-			DispenserBlock.registerBehavior(item, (pointer, stack) -> dispenseDirtTnt(dirtType, pointer, stack));
 
 			fireBlock.invokeSetFlammable(block, 15, 100);
 		}
@@ -123,15 +126,31 @@ public class DirTnt implements ModInitializer {
 		});
 	}
 
-	private static ItemStack dispenseDirtTnt(Identifier dirtType, BlockSource pointer, ItemStack stack) {
-		Level level = pointer.level();
-		BlockPos pos = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
-		PrimedDirtTnt tnt = new PrimedDirtTnt(dirtType, level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-		level.addFreshEntity(tnt);
-		level.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-		level.gameEvent(null, GameEvent.ENTITY_PLACE, pos);
-		stack.shrink(1);
-		return stack;
+	public static class SpawnDirTntDispenseBehavior implements DispenseBehavior {
+		public static final SpawnDirTntDispenseBehavior INSTANCE = new SpawnDirTntDispenseBehavior();
+		public static final MapCodec<SpawnDirTntDispenseBehavior> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+		@Override
+		public DispenseBehavior.DispenseResult execute(final BlockSource source, final ItemStack dispensed) {
+			if (!(dispensed.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof Dirtable dirtable))
+				throw new AssertionError("dispensed item stack isn't dirtable");
+
+			Identifier dirtType = dirtable.getDirtType();
+			ServerLevel level = source.level();
+			BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+			PrimedDirtTnt tnt = new PrimedDirtTnt(dirtType, level, target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
+			level.addFreshEntity(tnt);
+			level.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS);
+			level.gameEvent(null, GameEvent.ENTITY_PLACE, target);
+
+			dispensed.shrink(1);
+			return DispenseBehavior.DispenseResult.success(dispensed);
+		}
+
+		@Override
+		public MapCodec<SpawnDirTntDispenseBehavior> codec() {
+			return MAP_CODEC;
+		}
 	}
 
 	private EntityType<PrimedDirtTnt> createDirtTntEntityType(Identifier dirtType, Identifier id) {
@@ -195,5 +214,18 @@ public class DirTnt implements ModInitializer {
 			  "random_sequence": "minecraft:blocks/tnt"
 			}
 			""".formatted(blockId, blockId);
+	}
+
+	public static String getDispenseBehaviorJson() {
+		return """
+			[
+			  {
+			    "type": "minecraft:equip_sulfur_cube"
+			  },
+			  {
+			    "type": "%s"
+			  }
+			]
+			""".formatted(DIRT_TNT_DISPENSE_BEHAVIOR_TYPE_ID);
 	}
 }

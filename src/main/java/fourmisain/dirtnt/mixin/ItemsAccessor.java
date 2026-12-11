@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(Items.class)
 public interface ItemsAccessor {
 	@Invoker("registerBlock")
-	static Item invokeRegisterBlock(BlockItemId id, Block block) {
+	static Item invokeRegisterBlock(BlockItemId id, Block block, Item.Properties properties) {
 		throw new AssertionError();
 	}
 }

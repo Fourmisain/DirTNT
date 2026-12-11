@@ -49,6 +49,13 @@ public abstract class ResourceManagerRegistryLoadTaskMixin<T> extends RegistryLo
 
 				original.put(path, new Resource(new DummyPackResources(), () -> new ByteArrayInputStream(DirTnt.getRecipeJson(dirtType, id).getBytes(StandardCharsets.UTF_8))));
 			}
+		} else if (registryKey().equals(Registries.DISPENSE_BEHAVIOR)) {
+			for (Identifier dirtType : DIRT_TYPES) {
+				Identifier id = getDirtTntBlockId(dirtType);
+				Identifier path = DirTnt.id("dispense_behavior/" + id.getPath() + ".json");
+
+				original.put(path, new Resource(new DummyPackResources(), () -> new ByteArrayInputStream(DirTnt.getDispenseBehaviorJson().getBytes(StandardCharsets.UTF_8))));
+			}
 		}
 
 		return original;

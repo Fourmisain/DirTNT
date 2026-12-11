@@ -5,9 +5,10 @@
 	"compatibilityLevel": "JAVA_${java_version}",
 	"mixins": [
 		"BlocksAccessor",
+		"DispenseBehaviorTypesMixin",
 		"FireBlockAccessor",
 		"FireBlockMixin",
-		"FlintAndSteelDispenseItemBehaviorMixin",
+		"IgniteDispenseBehaviorMixin",
 		"ItemsAccessor",
 		"LevelAccessor",
 		"PrimedTntMixin",

@@ -8,6 +8,7 @@ import fourmisain.dirtnt.client.DirtTntSpriteRecipe;
 import io.github.fourmisain.stitch.api.Stitch;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.resources.Identifier;
@@ -35,7 +36,7 @@ public class DirTntClient implements ClientModInitializer {
 		});
 
 		for (Identifier dirtType : DIRT_TYPES) {
-			EntityRenderers.register(DirTnt.ENTITY_TYPE_MAP.get(dirtType), context -> new DirtTntRenderer(dirtType, context));
+			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, DirTnt.ENTITY_TYPE_MAP.get(dirtType), context -> new DirtTntRenderer(dirtType, context));
 
 			Stitch.registerRecipe(new DirtTntSpriteRecipe(dirtType, "side"));
 			Stitch.registerRecipe(new DirtTntSpriteRecipe(dirtType, "top"));
